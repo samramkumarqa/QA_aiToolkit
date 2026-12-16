@@ -22,6 +22,11 @@ def _icon(kind: str, cx: float, cy: float) -> str:
         out += [f'<line x1="{x + 15 + i * 14}" y1="{y + 10}" x2="{x + 15 + i * 14}" y2="{y + 40}" stroke="{NAVY}" stroke-width="1.5"/>' for i in (0, 1)]
     elif kind == "code":
         out.append(f'<text x="{cx}" y="{cy + 11}" text-anchor="middle" font-size="32" font-weight="700" fill="{NAVY}" {MONO}>&lt;/&gt;</text>')
+    elif kind == "loop":
+        out += [f'<path d="M{cx - 20} {cy + 4} a20 20 0 0 1 36 -12" fill="none" stroke="{NAVY}" stroke-width="3" stroke-linecap="round"/>',
+                f'<path d="M{cx + 18} {cy - 20} l-1 10 l-10 -2" fill="none" stroke="{NAVY}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+                f'<path d="M{cx + 20} {cy - 4} a20 20 0 0 1 -36 12" fill="none" stroke="{TEAL}" stroke-width="3" stroke-linecap="round"/>',
+                f'<path d="M{cx - 18} {cy + 20} l1 -10 l10 2" fill="none" stroke="{TEAL}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>']
     elif kind == "pass":
         out += [f'<circle cx="{cx}" cy="{cy}" r="24" fill="{TEAL}"/>',
                 f'<path d="M{cx - 11} {cy} l7 8 l15 -16" fill="none" stroke="{CARD}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>']
@@ -35,6 +40,7 @@ STAGES = [("doc", "Requirements", "BRD · recording · images"),
 TOOLS = [("01", "Test Case Generator", "you approve each case"),
          ("02", "Automation Code Generator", "you review the code"),
          ("03", "Test Fixer (MCP)", "you approve each fix")]
+LOOP = ("04", "Suite Extender", "requirements change", "you review the diff")
 
 
 def _arrow_h(x1, x2, y):
@@ -66,9 +72,20 @@ def wide() -> str:
         parts.append(_icon(kind, x, cy))
         parts.append(f'<text x="{x}" y="{cy + 80}" text-anchor="middle" font-size="18" font-weight="600" fill="{NAVY}" {FONT}>{title}</text>')
         parts.append(f'<text x="{x}" y="{cy + 102}" text-anchor="middle" font-size="15" fill="{MUTED}" {FONT}>{sub}</text>')
-    return (f'<svg class="flow-wide" viewBox="0 0 1300 200" width="100%" role="img" '
+    num, name, why, human = LOOP
+    x = xs[2]
+    top, bottom = cy + 116, cy + 176
+    parts.append(f'<path d="M{x + 70} {top} v{bottom - top - 18} q0 18 -18 18 h-104 q-18 0 -18 -18 v-{bottom - top - 28}" '
+                 f'fill="none" stroke="{TEAL}" stroke-width="3" stroke-dasharray="7 6"/>')
+    parts.append(f'<path d="M{x - 78} {top + 2} L{x - 70} {top - 10} L{x - 62} {top + 2} z" fill="{TEAL}"/>')
+    parts.append(f'<text x="{x + 92}" y="{cy + 140}" font-size="16" font-weight="600" fill="{NAVY}" {FONT}>'
+                 f'<tspan fill="{TEAL}" {MONO}>{num}</tspan> {name}</text>')
+    parts.append(f'<text x="{x + 92}" y="{cy + 162}" font-size="15" fill="{MUTED}" {FONT}>when the {why}</text>')
+    parts.append(_pill(x + 92 + 84, cy + 190, human, 168))
+    return (f'<svg class="flow-wide" viewBox="0 0 1300 290" width="100%" role="img" '
             f'aria-label="Requirements go through the Test Case Generator to test cases, through the Automation Code '
-            f'Generator to an automation project, and through the Test Fixer to passing tests.">{"".join(parts)}</svg>')
+            f'Generator to an automation project, and through the Test Fixer to passing tests. When the requirements '
+            f'change, the Suite Extender updates the automation project.">{"".join(parts)}</svg>')
 
 
 def tall() -> str:
@@ -85,8 +102,17 @@ def tall() -> str:
         parts.append(_icon(kind, x, y))
         parts.append(f'<text x="{x + 66}" y="{y - 2}" font-size="18" font-weight="600" fill="{NAVY}" {FONT}>{title}</text>')
         parts.append(f'<text x="{x + 66}" y="{y + 20}" font-size="15" fill="{MUTED}" {FONT}>{sub}</text>')
-    return (f'<svg class="flow-tall" viewBox="0 0 360 680" width="100%" role="img" '
-            f'aria-label="Requirements, then test cases, then an automation project, then passing tests.">{"".join(parts)}</svg>')
+    num, name, why, human = LOOP
+    y = 800
+    parts.append(f'<line x1="{x}" y1="{ys[-1] + 62}" x2="{x}" y2="{y - 56}" stroke="{TEAL}" stroke-width="3" stroke-dasharray="7 6"/>')
+    parts.append(_icon("loop", x, y))
+    parts.append(f'<text x="{x + 66}" y="{y - 2}" font-size="16" font-weight="600" fill="{NAVY}" {FONT}>'
+                 f'<tspan fill="{TEAL}" {MONO}>{num}</tspan> {name}</text>')
+    parts.append(f'<text x="{x + 66}" y="{y + 20}" font-size="15" fill="{MUTED}" {FONT}>when the {why}</text>')
+    parts.append(_pill(x + 66 + 84, y + 50, human, 168))
+    return (f'<svg class="flow-tall" viewBox="0 0 360 880" width="100%" role="img" '
+            f'aria-label="Requirements, then test cases, then an automation project, then passing tests. When the '
+            f'requirements change, the Suite Extender updates the suite.">{"".join(parts)}</svg>')
 
 
 FLOW_SVG = f"<div>{wide()}{tall()}</div>"

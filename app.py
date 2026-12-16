@@ -1,4 +1,4 @@
-"""QA AI Toolkit: one page that links the three AI tools for QA, in the order they are used."""
+"""QA AI Toolkit: one page that links the AI tools for QA, in the order they are used."""
 
 import streamlit as st
 
@@ -29,6 +29,14 @@ TOOLS = [
         "button": "Set it up from GitHub",
         "url": "https://github.com/samramkumarqa/QA_playwrightMCP",
     },
+    {
+        "num": "04",
+        "name": "Suite Extender",
+        "input": "An existing Playwright or Selenium project, and a change request or new test cases",
+        "output": "New, updated and retired tests in the team's own style, after you review the diff",
+        "button": "Open the Suite Extender",
+        "url": "https://appsuiteextender.streamlit.app/",
+    },
 ]
 
 CSS = """
@@ -40,8 +48,9 @@ h1 {text-wrap: balance;}
 .flow-tall {display: none; margin: .5rem auto 1.75rem; max-width: 380px;}
 @media (max-width: 720px) { .flow-wide {display: none;} .flow-tall {display: block;} }
 
-.tools {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: stretch;}
-@media (max-width: 960px) { .tools {grid-template-columns: 1fr;} }
+.tools {display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; align-items: stretch;}
+@media (max-width: 1180px) { .tools {grid-template-columns: repeat(2, minmax(0, 1fr));} }
+@media (max-width: 720px) { .tools {grid-template-columns: 1fr;} }
 .tool {display: flex; flex-direction: column; background: #fffffe; border: 1px solid #d8ddd6;
        border-radius: 14px; overflow: hidden; min-width: 0;}
 .tool-body {display: flex; flex-direction: column; gap: 12px; padding: 20px 22px 22px; flex: 1;}
@@ -80,8 +89,9 @@ st.markdown(CSS, unsafe_allow_html=True)
 st.markdown('<p class="eyebrow">QA AI Toolkit</p>', unsafe_allow_html=True)
 st.title("From a requirements document to a green automation suite", anchor=False)
 st.markdown(
-    "Three AI tools that cover the testing life cycle: writing test cases, scripting automation and fixing "
-    "failing tests. The output of each one is the input of the next, and a QA engineer approves every step."
+    "Four AI tools that cover the testing life cycle: writing test cases, scripting automation, fixing failing "
+    "tests, and keeping the suite in step when the requirements change. The output of each one is the input of "
+    "the next, and a QA engineer approves every step."
 )
 st.markdown(FLOW_SVG, unsafe_allow_html=True)
 st.markdown('<div class="tools">' + "".join(card(t) for t in TOOLS) + "</div>", unsafe_allow_html=True)
